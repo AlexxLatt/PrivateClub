@@ -13,6 +13,11 @@ target/
 .springBeans
 .sts4-cache
 
+# Maven wrapper (если не хотите коммитить)
+.mvn/
+mvnw
+mvnw.cmd
+
 ### IntelliJ IDEA ###
 .idea
 *.iws
