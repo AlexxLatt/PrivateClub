@@ -8,7 +8,7 @@ public class QrCodeMapper {
     public static QrCodeDto toDto(QrCode q) {
         return new QrCodeDto(
                 q.getId(),
-                q.getUUid(),
+                q.getUuid(),
                 ParticipantMapper.toDto(q.getParticipant())
         );
     }

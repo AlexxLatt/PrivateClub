@@ -1,10 +1,13 @@
 package com.example.privateClub.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.UUID;
 
-@Data
+@Getter
+@Setter
 @Entity
 @Table(name = "qr_codes")
 public class QrCode {
@@ -15,7 +18,7 @@ public class QrCode {
 
 
     @Column(name = "uu_id", unique = true, nullable = false)
-    private UUID uUid;
+    private UUID uuid;
 
 
     @ManyToOne(fetch = FetchType.LAZY)

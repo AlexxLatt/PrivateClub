@@ -1,4 +1,11 @@
 package com.example.privateClub.dto;
 
-public record ParticipantDto(Long id , String firstName , String lastName) {
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record ParticipantDto(
+        Long id,
+        String firstName,
+        String lastName
+) {
 }

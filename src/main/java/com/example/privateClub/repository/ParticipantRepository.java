@@ -10,8 +10,8 @@ import java.util.UUID;
 
 public interface ParticipantRepository extends JpaRepository<Participant, Long> {
 
-    @Query("SELECT p FROM Participant p JOIN p.qrCods q WHERE q.uUid = :qrCodeId ")
-    Optional<Participant> findByQrCodeIdAndStatusTrue(@Param("qrCodeId") UUID qrCodeId);
+    @Query("SELECT p FROM Participant p JOIN p.qrCods q WHERE q.uuid = :qrCodeId ")
+    Optional<Participant> findByQrCodeID(@Param("qrCodeId") UUID qrCodeId);
 
 }
 

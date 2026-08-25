@@ -2,98 +2,91 @@ package com.example.privateClub.service.imp;
 
 import com.example.privateClub.dto.QrCodeDto;
 import com.example.privateClub.dto.mapper.QrCodeMapper;
+import com.example.privateClub.dto.request.CreateParticipantDto;
+import com.example.privateClub.dto.request.CreateQrCodeDto;
+import com.example.privateClub.dto.request.UpdateQrCodeDto;
 import com.example.privateClub.entity.QrCode;
 import com.example.privateClub.exception.BadRequestException;
 import com.example.privateClub.exception.NotFoundException;
 import com.example.privateClub.repository.QrCodeRepository;
 import com.example.privateClub.service.QrCodeService;
-import lombok.AllArgsConstructor;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
 
-@AllArgsConstructor
 @Service
+@RequiredArgsConstructor
+@Transactional
 public class QrCodeImp implements QrCodeService {
 
-    private  final QrCodeRepository qrCodeRepository;
+    private final QrCodeRepository qrCodeRepository;
 
     @Override
-    public QrCodeDto update(QrCode qrCode, Long id) {
-       QrCode exsist =  qrCodeRepository.findById(id).orElseThrow(()-> new NotFoundException("QrCode с id=" + id + " не найден"));
+    public QrCodeDto update(UpdateQrCodeDto dto, Long id) {
 
-        if (qrCode.getUUid() == null) {
-            throw new BadRequestException("UUID QR-кода обязателен");
-        }
+        QrCode exsist = qrCodeRepository.findById(id).orElseThrow(() -> new NotFoundException("QrCode с id=" + id + " не найден"));
 
-       exsist.setUUid(qrCode.getUUid());
+        exsist.setUuid(dto.uuid());
 
-       qrCodeRepository.save(exsist);
+        qrCodeRepository.save(exsist);
 
-       return QrCodeMapper.toDto(exsist);
+        return QrCodeMapper.toDto(exsist);
     }
 
     @Override
     public QrCodeDto get(Long id) {
 
-      QrCode qrCode =  qrCodeRepository.findById(id).orElseThrow(()-> new NotFoundException("QrCode с id=" + id + " не найден"));
+        QrCode qrCode = qrCodeRepository.findById(id).orElseThrow(() -> new NotFoundException("QrCode с id=" + id + " не найден"));
 
-      return QrCodeMapper.toDto(qrCode);
+        return QrCodeMapper.toDto(qrCode);
 
     }
 
     @Override
     public List<QrCodeDto> getAll() {
 
-      List<QrCode> qrCodes =  qrCodeRepository.findAll();
-      List<QrCodeDto> qrCodeDtos = new ArrayList<>();
+        List<QrCode> qrCodes = qrCodeRepository.findAll();
+        List<QrCodeDto> qrCodeDtos = new ArrayList<>();
 
-      if(qrCodes == null){
+        if (qrCodes == null) {
 
-          throw new NotFoundException("Qr кодов нет в системе");
+            throw new NotFoundException("Qr кодов нет в системе");
 
-      }
+        }
 
-      for (QrCode qrCode: qrCodes){
+        for (QrCode qrCode : qrCodes) {
 
-          qrCodeDtos.add(QrCodeMapper.toDto(qrCode));
-      }
+            qrCodeDtos.add(QrCodeMapper.toDto(qrCode));
+        }
 
-      return qrCodeDtos;
+        return qrCodeDtos;
 
     }
 
     @Override
     public void delete(Long id) {
-        QrCode qrCode =  qrCodeRepository.findById(id).orElseThrow(()-> new NotFoundException("QrCode с id=" + id + " не найден"));
+        QrCode qrCode = qrCodeRepository.findById(id).orElseThrow(() -> new NotFoundException("QrCode с id=" + id + " не найден"));
         qrCodeRepository.delete(qrCode);
     }
 
     @Override
-    public QrCodeDto create(QrCode qrCode) {
+    public QrCodeDto create(CreateQrCodeDto dto) {
 
-        if (qrCode == null) {
-            throw new BadRequestException("Данные QR-кода не могут быть пустыми");
-        }
+        QrCode qrCode = new QrCode();
 
-        if (qrCode.getUUid() == null) {
-            throw new BadRequestException("UUID QR-кода обязателен");
-        }
-
-        if (qrCode.getParticipant() == null) {
-            throw new BadRequestException("QR-код должен быть привязан к участнику");
-        }
-
-
-        if (qrCodeRepository.findByUUid(qrCode.getUUid()).isPresent()) {
+        if (qrCodeRepository.findByUuid(dto.uuid()).isPresent()) {
             throw new BadRequestException("QR-код с таким UUID уже существует");
         }
 
-         qrCodeRepository.save(qrCode);
+        qrCode.setUuid(dto.uuid());
 
-         return QrCodeMapper.toDto(qrCode);
+        qrCodeRepository.save(qrCode);
+
+        return QrCodeMapper.toDto(qrCode);
 
     }
 }

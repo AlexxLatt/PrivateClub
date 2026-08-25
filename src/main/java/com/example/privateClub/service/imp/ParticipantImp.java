@@ -3,6 +3,8 @@ package com.example.privateClub.service.imp;
 
 import com.example.privateClub.dto.ParticipantDto;
 import com.example.privateClub.dto.mapper.ParticipantMapper;
+import com.example.privateClub.dto.request.CreateParticipantDto;
+import com.example.privateClub.dto.request.UpdateParticipantDto;
 import com.example.privateClub.entity.Participant;
 import com.example.privateClub.entity.QrCode;
 import com.example.privateClub.exception.BadRequestException;
@@ -11,7 +13,7 @@ import com.example.privateClub.repository.QrCodeRepository;
 import com.example.privateClub.service.ParticipantService;
 import com.example.privateClub.exception.NotFoundException;
 import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -19,139 +21,75 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
+@Transactional
 public class ParticipantImp implements ParticipantService {
 
 
-    private QrCodeRepository qrCodeRepository;
+    private final QrCodeRepository qrCodeRepository;
 
-    private ParticipantRepository participantRepository;
+    private final ParticipantRepository participantRepository;
 
-    @Transactional
+
     @Override
     public ParticipantDto get(UUID id) {
 
-        Participant result = participantRepository.findByQrCodeIdAndStatusTrue(id).orElseThrow(() -> new NotFoundException("Пользователя с таким qr кодом нет"));
-
-        if(result!=null){
-
-            QrCode qrCode = qrCodeRepository.findByUUid(id).orElseThrow(()-> new NotFoundException("Такого qrCoda нет"));
-            qrCode.setUUid(UUID.randomUUID());
-
-            qrCodeRepository.save(qrCode);
+        Participant result = participantRepository.findByQrCodeID(id).orElseThrow(() -> new NotFoundException("Пользователя с таким qr кодом нет"));
 
 
-            return ParticipantMapper.toDto(result);
+        QrCode qrCode = qrCodeRepository.findByUuid(id).orElseThrow(() -> new NotFoundException("Такого qrCoda нет"));
+        qrCode.setUuid(UUID.randomUUID());
+
+        qrCodeRepository.save(qrCode);
 
 
-        }else {
+        return ParticipantMapper.toDto(result);
 
-            throw new NotFoundException("Такого пользователя нет");
-        }
+
     }
 
     @Override
     public List<ParticipantDto> getAll() {
         List<Participant> participants = participantRepository.findAll();
 
-        if(participants == null){
-            throw new NotFoundException("В системе нет пользователей");
-        }
-
         List<ParticipantDto> participantDtos = new ArrayList<>();
 
-        for(Participant participant : participants){
+        for (Participant participant : participants) {
             participantDtos.add(ParticipantMapper.toDto(participant));
         }
-        return  participantDtos;
+        return participantDtos;
     }
 
-    public ParticipantDto create(Participant participant){
+    public ParticipantDto create(CreateParticipantDto dto) {
 
 
-        if (participant == null) {
-            throw new BadRequestException("Данные пользователя не могут быть пустыми");
-        }
+        Participant entity = new Participant();
 
-        if (participant.getFirstName() == null || participant.getFirstName().isBlank()) {
-            throw new BadRequestException("Нет имени пользователя");
-        }
+        entity.setFirstName(dto.firstName());
+        entity.setLastName(dto.lastName());
 
-        if (participant.getLastName() == null || participant.getLastName().isBlank()) {
-            throw new BadRequestException("Нет фамилии пользователя");
-        }
 
-        if (participant.getQrCods() != null) {
-            for(QrCode incomingQr: participant.getQrCods()){
-
-                incomingQr.setParticipant(participant);
-
-            }
-
-        }
-
-        Participant savedParticipant =  participantRepository.save(participant);
+        Participant savedParticipant = participantRepository.save(entity);
 
         return ParticipantMapper.toDto(savedParticipant);
 
     }
 
-    @Transactional
-    public  ParticipantDto update(Participant participant, Long id){
 
+    public ParticipantDto update(UpdateParticipantDto dto, Long id) {
 
-        if (participant.getFirstName() == null || participant.getFirstName().isBlank()) {
-            throw new BadRequestException("Нет имени пользователя");
-        }
+        Participant existing = participantRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Участник с id=" + id + " не найден"));
 
-        if (participant.getLastName() == null || participant.getLastName().isBlank()) {
-            throw new BadRequestException("Нет фамилии пользователя");
-        }
-        Participant existing = participantRepository.findById(id).orElseThrow(()-> new NotFoundException("Участник с id=" + id + " не найден"));
-
-        if(participant.getQrCods() == null){
-
-
-        }
-        existing.setFirstName(participant.getFirstName());
-        existing.setLastName(participant.getLastName());
-
-        if (participant.getQrCods() != null) {
-
-
-            for(QrCode incomingQr: participant.getQrCods()){
-
-                if(incomingQr.getId() != null){
-
-                    QrCode existingQr = qrCodeRepository.findById(incomingQr.getId())
-                            .orElseThrow(() -> new NotFoundException("QR-код с id=" + incomingQr.getId() + " не найден"));
-
-                    existingQr.setUUid(incomingQr.getUUid());
-                    existingQr.setParticipant(existing);
-                    qrCodeRepository.save(existingQr);
-
-                }else {
-
-                    QrCode newQr = new QrCode();
-                    newQr.setUUid(incomingQr.getUUid());
-                    newQr.setParticipant(existing);
-
-                    qrCodeRepository.save(newQr);
-                }
-
-            }
-
-        }
-
+        existing.setFirstName(dto.firstName());
+        existing.setLastName(dto.lastName());
 
         participantRepository.save(existing);
 
-
-       return ParticipantMapper.toDto(existing);
-
+        return ParticipantMapper.toDto(existing);
     }
 
-    public void delete(Long id){
+    public void delete(Long id) {
 
         participantRepository.deleteById(id);
 
