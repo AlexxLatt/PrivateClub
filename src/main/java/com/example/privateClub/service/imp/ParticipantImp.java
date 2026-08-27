@@ -2,8 +2,12 @@ package com.example.privateClub.service.imp;
 
 
 import com.example.privateClub.dto.ParticipantDto;
+import com.example.privateClub.dto.QrCodeDto;
 import com.example.privateClub.dto.mapper.ParticipantMapper;
+import com.example.privateClub.dto.mapper.QrCodeMapper;
+import com.example.privateClub.dto.mapper.ResponseQrCodeMapper;
 import com.example.privateClub.dto.request.CreateParticipantDto;
+import com.example.privateClub.dto.request.ResponseQrCodeDto;
 import com.example.privateClub.dto.request.UpdateParticipantDto;
 import com.example.privateClub.entity.Participant;
 import com.example.privateClub.entity.QrCode;
@@ -27,7 +31,6 @@ public class ParticipantImp implements ParticipantService {
 
 
     private final QrCodeRepository qrCodeRepository;
-
     private final ParticipantRepository participantRepository;
 
 
@@ -48,33 +51,23 @@ public class ParticipantImp implements ParticipantService {
 
     }
 
-    @Override
-    public List<ParticipantDto> getAll() {
-        List<Participant> participants = participantRepository.findAll();
 
-        List<ParticipantDto> participantDtos = new ArrayList<>();
-
-        for (Participant participant : participants) {
-            participantDtos.add(ParticipantMapper.toDto(participant));
-        }
-        return participantDtos;
-    }
-
-    public ParticipantDto create(CreateParticipantDto dto) {
-
+    public ResponseQrCodeDto create(CreateParticipantDto dto) {
 
         Participant entity = new Participant();
+        QrCode qrCode = new QrCode();
 
         entity.setFirstName(dto.firstName());
         entity.setLastName(dto.lastName());
+        qrCode.setUuid(UUID.randomUUID());
+        qrCode.setParticipant(entity);
 
+        participantRepository.save(entity);
+        QrCode savedQrCode = qrCodeRepository.save(qrCode);
 
-        Participant savedParticipant = participantRepository.save(entity);
-
-        return ParticipantMapper.toDto(savedParticipant);
+        return ResponseQrCodeMapper.todo(savedQrCode);
 
     }
-
 
     public ParticipantDto update(UpdateParticipantDto dto, Long id) {
 

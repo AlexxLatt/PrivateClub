@@ -13,8 +13,6 @@ public interface QrCodeService {
 
     QrCodeDto get(Long id);
 
-    List<QrCodeDto> getAll();
-
     void delete(Long id);
 
     QrCodeDto create(CreateQrCodeDto qrCode);

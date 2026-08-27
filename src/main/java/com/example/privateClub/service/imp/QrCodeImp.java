@@ -47,27 +47,6 @@ public class QrCodeImp implements QrCodeService {
     }
 
     @Override
-    public List<QrCodeDto> getAll() {
-
-        List<QrCode> qrCodes = qrCodeRepository.findAll();
-        List<QrCodeDto> qrCodeDtos = new ArrayList<>();
-
-        if (qrCodes == null) {
-
-            throw new NotFoundException("Qr кодов нет в системе");
-
-        }
-
-        for (QrCode qrCode : qrCodes) {
-
-            qrCodeDtos.add(QrCodeMapper.toDto(qrCode));
-        }
-
-        return qrCodeDtos;
-
-    }
-
-    @Override
     public void delete(Long id) {
         QrCode qrCode = qrCodeRepository.findById(id).orElseThrow(() -> new NotFoundException("QrCode с id=" + id + " не найден"));
         qrCodeRepository.delete(qrCode);

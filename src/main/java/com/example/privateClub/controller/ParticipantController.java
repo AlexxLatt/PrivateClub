@@ -1,10 +1,12 @@
 package com.example.privateClub.controller;
 
 import com.example.privateClub.dto.ParticipantDto;
+import com.example.privateClub.dto.QrCodeDto;
 import com.example.privateClub.dto.request.CreateParticipantDto;
+import com.example.privateClub.dto.request.ResponseQrCodeDto;
 import com.example.privateClub.dto.request.UpdateParticipantDto;
-import com.example.privateClub.entity.Participant;
 import com.example.privateClub.service.ParticipantService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,12 +25,12 @@ public class ParticipantController {
     }
 
     @PostMapping()
-    public ParticipantDto createParticipant(@RequestBody CreateParticipantDto participant) {
+    public ResponseQrCodeDto createParticipant(@Valid @RequestBody CreateParticipantDto participant) {
         return participantService.create(participant);
     }
 
     @PutMapping("/{id}")
-    public ParticipantDto updateParticipant(@RequestBody UpdateParticipantDto participant, @PathVariable Long id) {
+    public ParticipantDto updateParticipant(@Valid @RequestBody UpdateParticipantDto participant, @PathVariable Long id) {
         return participantService.update(participant, id);
     }
 

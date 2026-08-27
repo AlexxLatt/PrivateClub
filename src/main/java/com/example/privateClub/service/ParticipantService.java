@@ -1,7 +1,9 @@
 package com.example.privateClub.service;
 
 import com.example.privateClub.dto.ParticipantDto;
+import com.example.privateClub.dto.QrCodeDto;
 import com.example.privateClub.dto.request.CreateParticipantDto;
+import com.example.privateClub.dto.request.ResponseQrCodeDto;
 import com.example.privateClub.dto.request.UpdateParticipantDto;
 import com.example.privateClub.entity.Participant;
 
@@ -12,9 +14,7 @@ public interface ParticipantService {
 
     ParticipantDto get(UUID id);
 
-    List<ParticipantDto> getAll();
-
-    ParticipantDto create(CreateParticipantDto participant);
+    ResponseQrCodeDto create(CreateParticipantDto participant);
 
     ParticipantDto update(UpdateParticipantDto participant, Long id);
 
